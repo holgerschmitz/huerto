@@ -11,7 +11,7 @@
 #include "../types.hpp"
 
 #include <schnek/variables/block.hpp>
-#include <schnek/grid/domainsubdivision.hpp>
+#include <schnek/decomposition/domaindecomposition.hpp>
 
 /**
  * A simulation context representing a regular grid domain simulated through time
@@ -66,7 +66,7 @@ class SimulationContext
     /**
      * The current time step
      */
-    int timeStep;
+    size_t timeStep;
 
     /**
      * The position vector that is exposed in the setup file and can be used for initialisation
@@ -79,9 +79,9 @@ class SimulationContext
     schnek::Array<schnek::pParameter, DIMENSION> x_parameters;
 
     /**
-     * The Cartesian MPI subdivision of the grids containing the electromagnetic field
+     * The Domain Decomposition used for the simulation
      */
-    std::shared_ptr<schnek::DomainSubdivision<Field>> subdivision;
+    std::shared_ptr<schnek::DomainDecomposition<DIMENSION>> decomposition;
 
   public:
     /**
@@ -120,9 +120,9 @@ class SimulationContext
     schnek::Array<schnek::pParameter, DIMENSION> &getXParameter() { return x_parameters; }
 
     /**
-     * Get the grid subdivision
+     * Get the grid decomposition
      */
-    schnek::DomainSubdivision<Field> &getSubdivision() { return *subdivision; };
+    schnek::DomainDecomposition<DIMENSION> &getDecomposition() { return *decomposition; };
 
     /**
      * Initialise the global parameters exposed in the setup file
