@@ -61,10 +61,6 @@ void EMFields::fillValues() {
   }
 }
 
-void EMFields::preInit() {
-  schnek::ChildBlock<EMFields>::preInit();
-}
-
 void EMFields::init() {
   schnek::ChildBlock<EMFields>::init();
 

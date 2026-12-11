@@ -53,22 +53,17 @@ class EMFields :
      *
      * The electromagnetic fields are created and registered with the Block storage.
      */
-    void registerData();
+    void registerData() override;
 
     /**
      * Initialise the parameters available through the setup file
      */
-    void initParameters(schnek::BlockParameters &parameters);
-
-    /**
-     * Make preInit lifecycle hook public
-     */
-    void preInit();
+    void initParameters(schnek::BlockParameters &parameters) override;
 
     /**
      * Initialise the simulation data
      */
-    void init();
+    void init() override;
 };
 
 

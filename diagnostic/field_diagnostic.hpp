@@ -13,35 +13,25 @@
 #include <schnek/diagnostic/diagnostic.hpp>
 #include <schnek/diagnostic/hdfdiagnostic.hpp>
 
-template<typename FieldType, typename FieldPtrType, typename DiagnosticType>
+template<typename FieldType, typename DecompositionType, typename DiagnosticType>
 class FieldDiagnostic :
-        public schnek::HDFGridDiagnostic<FieldType, FieldPtrType, DiagnosticType>,
+        public schnek::HDFGridDiagnostic<FieldType, DecompositionType, DiagnosticType>,
         public SimulationEntity
 {
   protected:
-    typedef typename schnek::HDFGridDiagnostic<FieldType, FieldPtrType, DiagnosticType>::IndexType IndexType;
-    IndexType getGlobalMin();
-    IndexType getGlobalMax();
-    void init();
+    void init() override;
+    DecompositionType &getDecomposition() override;
 };
 
-
-template<typename FieldType, typename FieldPtrType, typename DiagnosticType>
-typename FieldDiagnostic<FieldType, FieldPtrType, DiagnosticType>::IndexType
-  FieldDiagnostic<FieldType, FieldPtrType, DiagnosticType>::getGlobalMin() {
-  return getContext().getSubdivision().getGlobalDomain().getLo();
-}
-
-template<typename FieldType, typename FieldPtrType, typename DiagnosticType>
-typename FieldDiagnostic<FieldType, FieldPtrType, DiagnosticType>::IndexType
-  FieldDiagnostic<FieldType, FieldPtrType, DiagnosticType>::getGlobalMax() {
-  return getContext().getSubdivision().getGlobalDomain().getHi();
-}
-
-template<typename FieldType, typename FieldPtrType, typename DiagnosticType>
-void FieldDiagnostic<FieldType, FieldPtrType, DiagnosticType>::init() {
+template<typename FieldType, typename DecompositionType, typename DiagnosticType>
+void FieldDiagnostic<FieldType, DecompositionType, DiagnosticType>::init() {
   SimulationEntity::init(this);
-  schnek::HDFGridDiagnostic<FieldType, FieldPtrType, DiagnosticType>::init();
+  schnek::HDFGridDiagnostic<FieldType, DecompositionType, DiagnosticType>::init();
+}
+
+template<typename FieldType, typename DecompositionType, typename DiagnosticType>
+DecompositionType &FieldDiagnostic<FieldType, DecompositionType, DiagnosticType>::getDecomposition() {
+  return getContext().getDecomposition();
 }
 
 #endif /* HUERTO_DIAGNOSTIC_FIELD_DIAGNOSTIC_HPP_ */
