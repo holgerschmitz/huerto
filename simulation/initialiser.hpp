@@ -10,10 +10,13 @@
 
 template<typename T>
 struct InitialsedField {
-    std::shared_ptr<schnek::Field<T, DIMENSION, HuertoGridChecker>> field;
+    schnek::GridRegistration field;
     schnek::pParameter parameter;
     T value;
 };
+
+typedef schnek::GridFactory<Grid> GridFactory;
+typedef schnek::GridFactory<Field> FieldFactory;
 
 template<typename T, typename P = T*>
 class DataReference {

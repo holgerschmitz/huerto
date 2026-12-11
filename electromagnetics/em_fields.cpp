@@ -27,15 +27,24 @@ void EMFields::initParameters(schnek::BlockParameters &parameters)
 }
 
 void EMFields::registerData() {
+  SimulationEntity::init(this);
+  DefaultDecomposition &decomposition = getContext().getDecomposition();
+  E[0].field = decomposition.registerField(FieldFactory{exStaggerYee, 2});
+  E[1].field = decomposition.registerField(FieldFactory{eyStaggerYee, 2});
+  E[2].field = decomposition.registerField(FieldFactory{ezStaggerYee, 2});
+
+  B[0].field = decomposition.registerField(FieldFactory{bxStaggerYee, 2});
+  B[1].field = decomposition.registerField(FieldFactory{byStaggerYee, 2});
+  B[2].field = decomposition.registerField(FieldFactory{bzStaggerYee, 2});
+
   for (size_t i=0; i<3; ++i) {
-    E[i].field = std::make_shared<Field>();
-    B[i].field = std::make_shared<Field>();
     addData(indexToCoord(i, "E"), E[i].field);
     addData(indexToCoord(i, "B"), B[i].field);
   }
 }
 
 void EMFields::fillValues() {
+  schnek::DomainDecomposition<DIMENSION> &decomposition = getContext().getDecomposition();
   std::cout << "Filling fields" << std::endl;
   schnek::pBlockVariables blockVars = getVariables();
   schnek::pDependencyMap depMap(new schnek::DependencyMap(blockVars));
@@ -47,8 +56,8 @@ void EMFields::fillValues() {
   updater.addIndependentArray(x_parameters);
 
   for (size_t i=0; i<3; ++i) {
-    schnek::fill_field(*E[i].field, x, E[i].value, updater, E[i].parameter);
-    schnek::fill_field(*B[i].field, x, B[i].value, updater, B[i].parameter);
+    schnek::fill_field<Field>(E[i].field, decomposition, x, E[i].value, updater, E[i].parameter);
+    schnek::fill_field<Field>(B[i].field, decomposition, x, B[i].value, updater, B[i].parameter);
   }
 }
 
@@ -58,20 +67,7 @@ void EMFields::preInit() {
 
 void EMFields::init() {
   schnek::ChildBlock<EMFields>::init();
-  SimulationEntity::init(this);
-  const schnek::DomainSubdivision<Field> &subdivision = getContext().getSubdivision();
-  Index lowIn  = subdivision.getInnerLo();
-  Index highIn = subdivision.getInnerHi();
 
-  schnek::Range<double, DIMENSION> domainSize = subdivision.getInnerExtent(getContext().getSize());
-
-  E[0].field->resize(lowIn, highIn, domainSize, exStaggerYee, 2);
-  E[1].field->resize(lowIn, highIn, domainSize, eyStaggerYee, 2);
-  E[2].field->resize(lowIn, highIn, domainSize, ezStaggerYee, 2);
-
-  B[0].field->resize(lowIn, highIn, domainSize, bxStaggerYee, 2);
-  B[1].field->resize(lowIn, highIn, domainSize, byStaggerYee, 2);
-  B[2].field->resize(lowIn, highIn, domainSize, bzStaggerYee, 2);
   fillValues();
 }
 // end of main

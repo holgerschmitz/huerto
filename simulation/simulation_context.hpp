@@ -10,8 +10,20 @@
 
 #include "../types.hpp"
 
+#include <schnek/config.hpp>
 #include <schnek/variables/block.hpp>
 #include <schnek/decomposition/domaindecomposition.hpp>
+
+#ifdef SCHNEK_HAVE_MPI
+
+#include <schnek/decomposition/mpi_cartesian_decomposition.hpp>
+typedef schnek::MpiCartesianDomainDecomposition<DIMENSION> DefaultDecomposition;
+
+#else
+
+#include <schnek/decomposition/serial_decomposition.hpp>
+typedef schnek::SerialDomainDecomposition<DIMENSION> DefaultDecomposition;
+#endif
 
 /**
  * A simulation context representing a regular grid domain simulated through time
@@ -81,7 +93,7 @@ class SimulationContext
     /**
      * The Domain Decomposition used for the simulation
      */
-    std::shared_ptr<schnek::DomainDecomposition<DIMENSION>> decomposition;
+    std::shared_ptr<DefaultDecomposition> decomposition;
 
   public:
     /**
@@ -122,7 +134,7 @@ class SimulationContext
     /**
      * Get the grid decomposition
      */
-    schnek::DomainDecomposition<DIMENSION> &getDecomposition() { return *decomposition; };
+    DefaultDecomposition &getDecomposition() { return *decomposition; };
 
     /**
      * Initialise the global parameters exposed in the setup file
